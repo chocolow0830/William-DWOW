@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>William | Peak Week Protocol</title>
+<style>
+:root {
+  --gold: #D4A847;
+  --green: #3ddc84;
+  --dark: #0D0D0D;
+  --card: #181818;
+  --border: #2e2e2e;
+  --muted: #777;
+  --text: #F0F0F0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--dark); color: var(--text); font-family: system-ui, -apple-system, sans-serif; font-size: 16px; padding-bottom: 60px; }
+
+/* HEADER */
+.header { background: #111; border-bottom: 2px solid var(--gold); padding: 12px 15px 10px; position: sticky; top: 0; z-index: 100; }
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+.brand { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+.sync-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 5px; background: var(--gold); color: #000; }
+.sync-status { font-size: 11px; font-weight: 600; }
+
+/* DAY NAV */
+.day-nav { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+.day-nav::-webkit-scrollbar { display: none; }
+.day-btn { flex-shrink: 0; min-width: 54px; border-radius: 10px; padding: 6px 10px; cursor: pointer; text-align: center; transition: all 0.2s; background: var(--card); border: 2px solid var(--border); color: var(--muted); }
+.day-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,71,0.1); }
+.day-btn.done { border-color: var(--green); color: var(--green); }
+.day-btn.today { border-color: #9b59f5; }
+.day-btn-label { font-weight: 800; font-size: 15px; line-height: 1; display: block; }
+.day-btn-wd { font-size: 10px; margin-top: 2px; display: block; }
+.day-btn-date { font-size: 10px; display: block; }
+.day-btn-tick { font-size: 12px; color: var(--green); display: block; }
+
+/* CONTENT */
+.content { padding: 15px 14px 0; max-width: 500px; margin: 0 auto; }
+.day-title { font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1; }
+.day-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* TRAINING */
+.training-block { margin-top: 12px; border-radius: 14px; padding: 13px 16px; display: flex; align-items: center; gap: 14px; }
+.t-icon { font-size: 34px; }
+.t-tag { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; }
+.t-name { font-size: 24px; font-weight: 900; line-height: 1.1; }
+.t-detail { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+
+/* PROGRESS */
+.progress-wrap { margin-top: 14px; }
+.progress-bg { background: #2a2a2a; border-radius: 10px; height: 12px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--gold), #f0d070); transition: width 0.4s; }
+.progress-text { font-size: 13px; color: var(--muted); text-align: right; margin-top: 4px; }
+
+/* SECTION TITLE */
+.section-title { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font-size: 13px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.section-line { flex: 1; height: 1px; background: var(--border); }
+
+/* INFO BOX */
+.info-box { border-radius: 12px; padding: 12px 16px; font-size: 15px; line-height: 1.7; margin-top: 8px; white-space: pre-line; }
+.info-red { background: rgba(255,107,107,0.08); border: 1.5px solid rgba(255,107,107,0.4); color: #ffaaaa; }
+.info-gold { background: rgba(212,168,71,0.07); border: 1.5px solid rgba(212,168,71,0.3); color: var(--gold); }
+
+/* MACRO GRID */
+.macro-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.macro-card { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 14px 8px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; user-select: none; }
+.macro-card.checked { background: rgba(61,220,132,0.12); border-color: var(--green); }
+.macro-tick { position: absolute; inset: 0; background: rgba(61,220,132,0.18); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 40px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.macro-card.checked .macro-tick { opacity: 1; }
+.macro-icon { font-size: 26px; }
+.macro-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+.macro-val { font-size: 17px; color: var(--text); margin-top: 4px; font-weight: 800; line-height: 1.1; }
+.macro-sub { font-size: 11px; color: var(--gold); margin-top: 4px; line-height: 1.5; }
+
+/* CHECK ROWS */
+.checklist { display: flex; flex-direction: column; gap: 0; }
+.check-row { display: flex; align-items: center; gap: 12px; background: var(--card); border: 2px solid var(--border); border-radius: 11px; padding: 13px 15px; cursor: pointer; transition: all 0.15s; margin-bottom: 7px; user-select: none; }
+.check-row.checked { background: rgba(61,220,132,0.1); border-color: rgba(61,220,132,0.7); }
+.check-row.small { padding: 10px 13px; }
+.checkbox { width: 34px; height: 34px; border-radius: 7px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 2.5px solid #555; font-size: 20px; color: #000; font-weight: 900; transition: all 0.15s; }
+.check-row.small .checkbox { width: 30px; height: 30px; font-size: 18px; }
+.check-row.checked .checkbox { background: var(--green); border-color: var(--green); }
+.check-text { flex: 1; font-size: 15px; line-height: 1.45; color: var(--text); }
+.check-row.small .check-text { font-size: 14px; }
+.check-row.checked .check-text { color: var(--muted); text-decoration: line-through; }
+.check-dose { font-size: 15px; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+.check-time { font-size: 12px; color: #aaa; background: rgba(255,255,255,0.07); border-radius: 6px; padding: 3px 9px; flex-shrink: 0; font-weight: 600; }
+
+/* MEAL TABS */
+.meal-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.meal-tab { padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 15px; transition: all 0.2s; background: var(--card); border: 2px solid var(--border); color: var(--muted); }
+.meal-tab.active { background: rgba(212,168,71,0.15); border-color: var(--gold); color: var(--gold); }
+.meal-tab.done { background: rgba(61,220,132,0.1); border-color: var(--green); color: var(--green); }
+.meal-box { background: #141414; border-radius: 14px; padding: 14px 14px 6px; border: 1.5px solid var(--border); }
+.meal-box-title { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; font-weight: 700; text-transform: uppercase; }
+
+/* MEALS BADGE */
+.meals-badge { background: rgba(212,168,71,0.1); border: 1.5px solid var(--gold); border-radius: 10px; padding: 12px 16px; font-size: 16px; font-weight: 600; color: var(--gold); line-height: 1.5; margin-bottom: 12px; white-space: pre-line; }
+
+/* DONE BANNER */
+.done-banner { background: rgba(61,220,132,0.1); border: 2px solid var(--green); border-radius: 16px; padding: 22px; text-align: center; margin-top: 22px; display: none; }
+.done-banner.show { display: block; }
+.done-emoji { font-size: 52px; }
+.done-text { font-size: 28px; font-weight: 900; color: var(--green); letter-spacing: 3px; margin-top: 6px; }
+.done-sub { font-size: 15px; color: var(--muted); margin-top: 6px; }
+
+/* LOADING */
+.loading { min-height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="loading">
+    <div style="font-size:48px">⏳</div>
+    <div style="color:var(--gold);font-size:20px;font-weight:700">Loading...</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB8NyMpgVUuQukpJ0jOzzqdNm21l-h3tcY",
+  authDomain: "william-dwow.firebaseapp.com",
+  projectId: "william-dwow",
+  storageBucket: "william-dwow.firebasestorage.app",
+  messagingSenderId: "23253378337",
+  appId: "1:23253378337:web:06a5cf0f0e00c4dfb88a60"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const DOC_REF = doc(db, "peakweek", "william");
+
+// ── DATA ─────────────────────────────────────────────────
+const WEEKDAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function getDate(daysOut){
+  const d=new Date(2026,5,6);
+  d.setDate(d.getDate()-daysOut);
+  return d;
+}
+
+const D4_ITEMS=[
+  {id:"rice",  text:"🍚 Cooked rice — 60g"},
+  {id:"chx",   text:"🍗 Cooked chicken — 71g"},
+  {id:"yogurt",text:"🥛 Greek yogurt — 100ml"},
+  {id:"aspara",text:"🥦 Asparagus — 50g"},
+];
+const D3_ITEMS=[
+  {id:"rice",  text:"🍚 Cooked rice — 321g"},
+  {id:"chx",   text:"🍗 Cooked chicken — 50g (or 2 egg whites)"},
+  {id:"banana",text:"🍌 Banana — 1 whole"},
+  {id:"yogurt",text:"🥛 Greek yogurt — 100ml"},
+  {id:"aspara",text:"🥦 Asparagus — 50g"},
+  {id:"almond",text:"🌰 Almond butter — 10g"},
+];
+const D2_ITEMS=[
+  {id:"rice",   text:"🍚 Cooked rice — 286g"},
+  {id:"chx",    text:"🍗 Cooked chicken — 50g (or 2 egg whites)"},
+  {id:"banana", text:"🍌 Banana — 1 whole"},
+  {id:"yogurt", text:"🥛 Greek yogurt — 100ml"},
+  {id:"aspara", text:"🥦 Asparagus — 50g"},
+  {id:"coconut",text:"🥥 Coconut water — 100ml"},
+  {id:"almond", text:"🌰 Almond butter — 10g"},
+];
+const D1_ITEMS=[
+  {id:"rice",   text:"🍚 Cooked rice — 714g"},
+  {id:"chx",    text:"🍗 Cooked chicken — 50g (or 2 egg whites)"},
+  {id:"banana", text:"🍌 Banana — 1 whole"},
+  {id:"yogurt", text:"🥛 Greek yogurt — 100ml"},
+  {id:"aspara", text:"🥦 Asparagus — 50g"},
+  {id:"coconut",text:"🥥 Coconut water — 100ml"},
+  {id:"almond", text:"🌰 Almond butter — 10g"},
+];
+
+const DAYS=[
+  {key:"D7",label:"D-7",daysOut:7,simple:true,
+   training:"REST",tIcon:"😴",tColor:"#888",
+   carbs_g:"400g",carbs_rice:"1,429g cooked rice",
+   protein_g:"130g",protein_chx:"419g cooked chicken",
+   fat:"50g fat · 1 Avocado before bed",
+   water:"8L + Electrolytes ×3 sachets",
+   salt:"10g: 1g water+coffee (AM), 2g pre-workout",
+   supps:[
+     {name:"Vitamin C",          dose:"2 caps",times:["AM","Noon","PM"]},
+     {name:"Seaweed Calcium",    dose:"2 caps",times:["AM"]},
+     {name:"Magnesium Glycinate",dose:"2 caps",times:["PM"]},
+     {name:"Yohimbine",          dose:"2 caps",times:["Pre-WO"]},
+     {name:"Vitamin B12",        dose:"1 cap", times:["AM","Noon","PM"]},
+   ]},
+  {key:"D6",label:"D-6",daysOut:6,simple:true,
+   training:"PULL",tIcon:"💪",tColor:"#9b59f5",
+   carbs_g:"100g",carbs_rice:"357g cooked rice",
+   protein_g:"130g",protein_chx:"419g cooked chicken",
+   fat:"50g fat · 1 Avocado before bed",
+   water:"8L + Electrolytes ×3 sachets",
+   salt:"10g: 1g water+coffee (AM), 2g pre-workout",
+   supps:[
+     {name:"Vitamin C",          dose:"2 caps",times:["AM","Noon","PM"]},
+     {name:"Seaweed Calcium",    dose:"2 caps",times:["AM"]},
+     {name:"Magnesium Glycinate",dose:"2 caps",times:["PM"]},
+     {name:"Yohimbine",          dose:"2 caps",times:["Pre-WO"]},
+     {name:"Vitamin B12",        dose:"1 cap", times:["AM","Noon","PM"]},
+   ]},
+  {key:"D5",label:"D-5",daysOut:5,simple:true,
+   training:"PUSH",tIcon:"🏋️",tColor:"#3b82f6",
+   carbs_g:"60g",carbs_rice:"214g cooked rice",
+   protein_g:"170g",protein_chx:"548g cooked chicken",
+   fat:"50g fat · 1 Avocado before bed",
+   water:"10L + Electrolytes ×3 sachets",
+   salt:"7g: 1g water+coffee (AM), 2g pre-workout",
+   supps:[
+     {name:"Vitamin C",          dose:"4 caps",times:["AM","Noon","PM"]},
+     {name:"Vitamin B6",         dose:"2 caps",times:["AM","Noon"]},
+     {name:"Seaweed Calcium",    dose:"2 caps",times:["AM"]},
+     {name:"Magnesium Glycinate",dose:"2 caps",times:["PM"]},
+     {name:"Yohimbine",          dose:"2 caps",times:["Pre-WO"]},
+     {name:"Vitamin B12",        dose:"1 cap", times:["AM","Noon","PM"]},
+   ]},
+  {key:"D4",label:"D-4",daysOut:4,simple:false,
+   training:"REST + Cardio Only",tIcon:"🚴",tColor:"#f59e0b",
+   numMeals:6,mealItems:D4_ITEMS,
+   fat:"1 Avocado before bed (not per meal)",
+   water:"10L + Electrolytes ×3 sachets",
+   salt:"7g: 1g water+coffee (AM), 2g pre-workout",
+   alert:"⚠️ NO seasonings or condiments on ANY meal from D-4 onwards",
+   supps:[
+     {name:"Vitamin C",          dose:"4 caps",times:["AM","Noon","PM"]},
+     {name:"Vitamin B6",         dose:"2 caps",times:["AM","Noon"]},
+     {name:"Seaweed Calcium",    dose:"2 caps",times:["AM"]},
+     {name:"Magnesium Glycinate",dose:"2 caps",times:["PM"]},
+     {name:"Yohimbine",          dose:"2 caps",times:["Pre-WO"]},
+     {name:"Vitamin B12",        dose:"1 cap", times:["AM","Noon","PM"]},
+   ]},
+  {key:"D3",label:"D-3",daysOut:3,simple:false,
+   training:"FULL UPPER BODY",tIcon:"💥",tColor:"#10b981",
+   trainingDetail:"Chest / Back / Shoulders / Arms",
+   numMeals:5,mealItems:D3_ITEMS,
+   fat:"1 Avocado before bed · Almond butter in each meal",
+   water:"5L + Electrolytes ×3 sachets",
+   salt:"3g: 1g water+coffee (AM), 1g pre-workout",
+   supps:[
+     {name:"Vitamin C",          dose:"4 caps",times:["AM","Noon","PM"]},
+     {name:"Vitamin B6",         dose:"2 caps",times:["AM","Noon"]},
+     {name:"Potassium Chloride", dose:"1 cap", times:["AM","PM"]},
+     {name:"Seaweed Calcium",    dose:"2 caps",times:["AM"]},
+     {name:"Magnesium Glycinate",dose:"2 caps",times:["PM"]},
+     {name:"Yohimbine",          dose:"2 caps",times:["Pre-WO"]},
+     {name:"Vitamin B12",        dose:"1 cap", times:["AM","Noon","PM"]},
+   ]},
+  {key:"D2",label:"D-2",daysOut:2,simple:false,
+   training:"FULL UPPER BODY",tIcon:"💥",tColor:"#10b981",
+   trainingDetail:"Chest / Back / Shoulders / Arms",
+   numMeals:5,mealItems:D2_ITEMS,
+   fat:"1 Avocado before bed · Almond butter in each meal",
+   water:"5L + Electrolytes ×2 sachets",
+   salt:"3g: 1g water+coffee (AM), 1g pre-workout",
+   supps:[
+     {name:"Vitamin C",          dose:"4 caps",times:["AM","Noon","PM"]},
+     {name:"Vitamin B6",         dose:"2 caps",times:["AM","Noon"]},
+     {name:"Potassium Chloride", dose:"1 cap", times:["AM","PM"]},
+     {name:"Seaweed Calcium",    dose:"2 caps",times:["AM"]},
+     {name:"Magnesium Glycinate",dose:"2 caps",times:["PM"]},
+     {name:"Yohimbine",          dose:"2 caps",times:["Pre-WO"]},
+     {name:"Vitamin B12",        dose:"1 cap", times:["AM","Noon","PM"]},
+   ]},
+  {key:"D1",label:"D-1",daysOut:1,simple:false,d1:true,
+   training:"NO TRAINING",tIcon:"🚫",tColor:"#ef4444",
+   trainingDetail:"Resistance band warm-up + Pose practice only",
+   numMeals:5,mealItems:D1_ITEMS,
+   fat:"1 Avocado + Almond butter in each meal",
+   water:"1L plain water + 1L electrolyte ×2 sachets (finish by 3PM)\nOptional 500ml before bed",
+   salt:"3g salt total",
+   alert:"⚠️ Finish ALL food by 3PM\n⚠️ NO high-sodium or high-sugar processed foods\n⚠️ After Round 1: rest ≥30 min if time allows",
+   supps:[
+     {name:"Vitamin C",           dose:"10 caps",times:["AM","Noon","PM"]},
+     {name:"Vitamin B6",          dose:"2 caps", times:["AM","Noon"]},
+     {name:"Potassium Gluconate", dose:"1 cap",  times:["AM","PM"]},
+     {name:"Potassium Chloride",  dose:"1 cap",  times:["AM","PM"]},
+     {name:"Seaweed Calcium",     dose:"2 caps", times:["AM"]},
+     {name:"Magnesium Glycinate", dose:"2 caps", times:["PM"]},
+     {name:"Yohimbine",           dose:"1 cap",  times:["AM"]},
+     {name:"Vitamin B12",         dose:"1 cap",  times:["AM","Noon","PM"]},
+   ]},
+];
+
+function getAllKeys(d){
+  const keys=[];
+  if(d.simple){
+    ["carbs","protein","fat","water","salt"].forEach(k=>keys.push(`${d.key}_${k}`));
+  } else {
+    for(let m=1;m<=d.numMeals;m++)
+      d.mealItems.forEach(it=>keys.push(`${d.key}_m${m}_${it.id}`));
+    keys.push(`${d.key}_fat`,`${d.key}_water`,`${d.key}_salt`);
+  }
+  d.supps.forEach(s=>s.times.forEach(t=>keys.push(`${d.key}_supp_${s.name}_${t}`)));
+  return keys;
+}
+
+function todayIdx(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const i=DAYS.findIndex(d=>getDate(d.daysOut).getTime()===today.getTime());
+  return i>=0?i:0;
+}
+
+// ── STATE ────────────────────────────────────────────────
+let checks = {};
+let currentDay = todayIdx();
+let currentMeal = 1;
+let syncStatus = "connecting";
+
+// ── FIREBASE REALTIME LISTENER ───────────────────────────
+onSnapshot(DOC_REF, (snap) => {
+  if(snap.exists()) {
+    checks = snap.data().checks || {};
+  }
+  syncStatus = "live";
+  render();
+}, (err) => {
+  syncStatus = "error";
+  render();
+});
+
+async function saveCheck(key, val) {
+  checks[key] = val;
+  syncStatus = "saving";
+  updateSyncLabel();
+  try {
+    await setDoc(DOC_REF, { checks }, { merge: true });
+    syncStatus = "saved";
+    updateSyncLabel();
+    setTimeout(()=>{ syncStatus="live"; updateSyncLabel(); }, 1500);
+  } catch(e) {
+    syncStatus = "error";
+    updateSyncLabel();
+  }
+}
+
+function updateSyncLabel() {
+  const el = document.getElementById("syncLabel");
+  if(!el) return;
+  if(syncStatus==="saving")  { el.textContent="⏳ Saving..."; el.style.color="#777"; }
+  else if(syncStatus==="saved") { el.textContent="✅ Synced!"; el.style.color="#3ddc84"; }
+  else if(syncStatus==="live")  { el.textContent="🔴 Live"; el.style.color="#3ddc84"; }
+  else if(syncStatus==="error") { el.textContent="❌ Error"; el.style.color="#ff6b6b"; }
+  else { el.textContent="⏳ Connecting..."; el.style.color="#777"; }
+}
+
+// ── RENDER ───────────────────────────────────────────────
+function render() {
+  const d = DAYS[currentDay];
+  const date = getDate(d.daysOut);
+  const allKeys = getAllKeys(d);
+  const done = allKeys.filter(k=>!!checks[k]).length;
+  const pct = Math.round(done/allKeys.length*100);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  let html = `
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">TEAM ZERO · DWOWS</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="syncLabel" class="sync-status" style="color:#777">⏳ Connecting...</span>
+        <span class="sync-badge">6 JUN 2026</span>
+      </div>
+    </div>
+    <div class="day-nav">
+      ${DAYS.map((day,i)=>{
+        const dt=getDate(day.daysOut);
+        const isToday=dt.getTime()===today.getTime();
+        const allDone=getAllKeys(day).every(k=>!!checks[k]);
+        let cls="day-btn";
+        if(i===currentDay) cls+=" active";
+        else if(allDone) cls+=" done";
+        else if(isToday) cls+=" today";
+        return `<div class="${cls}" onclick="selectDay(${i})">
+          <span class="day-btn-label">${day.label}</span>
+          <span class="day-btn-wd">${WEEKDAYS[dt.getDay()]}</span>
+          <span class="day-btn-date">${dt.getDate()} ${MONTHS[dt.getMonth()]}</span>
+          ${allDone?'<span class="day-btn-tick">✅</span>':''}
+        </div>`;
+      }).join("")}
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="day-title">${d.label} — ${WEEKDAYS[date.getDay()]}</div>
+    <div class="day-sub">${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()} · William · SP/MP</div>
+
+    <div class="training-block" style="background:${d.tColor}22;border:2px solid ${d.tColor}88">
+      <div class="t-icon">${d.tIcon}</div>
+      <div>
+        <div class="t-tag" style="color:${d.tColor}">Today's Training</div>
+        <div class="t-name" style="color:${d.tColor}">${d.training}</div>
+        ${d.trainingDetail?`<div class="t-detail" style="color:${d.tColor}">${d.trainingDetail}</div>`:''}
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-text">${done} / ${allKeys.length} checked (${pct}%)</div>
+    </div>
+
+    ${d.d1?`<div class="info-box info-red">⏰ FINISH ALL MEALS BY 3:00 PM\n200g carbs per meal = 714g cooked rice per meal</div>`:''}
+  `;
+
+  // Simple days (D7-D5): macro cards
+  if(d.simple) {
+    html += `
+    <div class="section-title">📊 Daily Macros — Tap to Check<div class="section-line"></div></div>
+    <div class="macro-grid">
+      ${macroCard("🍚","Carbs",d.carbs_g,d.carbs_rice,`${d.key}_carbs`)}
+      ${macroCard("🍗","Protein",d.protein_g,d.protein_chx,`${d.key}_protein`)}
+      ${macroCard("🥑","Fat","Done?",d.fat,`${d.key}_fat`)}
+    </div>`;
+  }
+
+  // Meal days (D4-D1): per meal tabs
+  if(!d.simple) {
+    const numMeals = d.numMeals;
+    // find first incomplete meal
+    let activeMeal = currentMeal;
+    html += `
+    <div class="section-title">🍽️ Meals — ${numMeals} per day<div class="section-line"></div></div>
+    <div class="meal-tabs">
+      ${Array.from({length:numMeals},(_,i)=>{
+        const m=i+1;
+        const mDone=d.mealItems.every(it=>!!checks[`${d.key}_m${m}_${it.id}`]);
+        let cls="meal-tab";
+        if(m===activeMeal) cls+=" active";
+        else if(mDone) cls+=" done";
+        return `<div class="${cls}" onclick="selectMeal(${m})">${mDone?"✅ ":""}Meal ${m}</div>`;
+      }).join("")}
+    </div>
+    <div class="meal-box">
+      <div class="meal-box-title">Meal ${activeMeal} — tap each item when done</div>
+      ${d.mealItems.map(it=>{
+        const key=`${d.key}_m${activeMeal}_${it.id}`;
+        const chk=!!checks[key];
+        return checkRow(it.text,"","",key,chk,true);
+      }).join("")}
+    </div>
+
+    <div class="section-title">🥑 Fat (Before Bed)<div class="section-line"></div></div>
+    ${checkRow("🥑 "+d.fat,"","",`${d.key}_fat`,!!checks[`${d.key}_fat`],false)}
+    `;
+  }
+
+  html += `
+  <div class="section-title">💧 Hydration & Salt<div class="section-line"></div></div>
+  ${checkRow("💧 "+d.water,"","",`${d.key}_water`,!!checks[`${d.key}_water`],false)}
+  ${checkRow("🧂 "+d.salt,"","",`${d.key}_salt`,!!checks[`${d.key}_salt`],false)}
+  `;
+
+  if(d.alert) html+=`<div class="info-box info-red">${d.alert}</div>`;
+
+  html+=`<div class="section-title">💊 Supplements<div class="section-line"></div></div>`;
+  d.supps.forEach(s=>s.times.forEach(t=>{
+    const key=`${d.key}_supp_${s.name}_${t}`;
+    html+=checkRow(s.name,s.dose,t,key,!!checks[key],false);
+  }));
+
+  html+=`
+  <div class="done-banner ${pct===100?'show':''}">
+    <div class="done-emoji">🏆</div>
+    <div class="done-text">DAY COMPLETE!</div>
+    <div class="done-sub">William — you crushed it today 💪</div>
+  </div>
+  <div style="height:40px"></div>
+  </div>`;
+
+  document.getElementById("app").innerHTML = html;
+  updateSyncLabel();
+}
+
+function macroCard(icon,label,val,sub,key) {
+  const chk=!!checks[key];
+  return `<div class="macro-card ${chk?'checked':''}" onclick="toggle('${key}')">
+    <div class="macro-tick">✅</div>
+    <div class="macro-icon">${icon}</div>
+    <div class="macro-label">${label}</div>
+    <div class="macro-val">${val}</div>
+    <div class="macro-sub">${sub}</div>
+  </div>`;
+}
+
+function checkRow(label,dose,time,key,chk,small) {
+  return `<div class="check-row ${chk?'checked':''} ${small?'small':''}" onclick="toggle('${key}')">
+    <div class="checkbox">${chk?'✓':''}</div>
+    <div class="check-text">${label}</div>
+    ${dose?`<div class="check-dose">${dose}</div>`:''}
+    ${time?`<div class="check-time">${time}</div>`:''}
+  </div>`;
+}
+
+// ── GLOBAL HANDLERS ──────────────────────────────────────
+window.toggle = async (key) => {
+  const newVal = !checks[key];
+  checks[key] = newVal;
+  render();
+  await saveCheck(key, newVal);
+};
+
+window.selectDay = (i) => {
+  currentDay = i;
+  currentMeal = 1;
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+window.selectMeal = (m) => {
+  currentMeal = m;
+  render();
+};
+
+</script>
+</body>
+</html>
